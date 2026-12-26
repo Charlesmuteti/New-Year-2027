@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Happy New Year 2027 | Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #10101c;
+            color: white;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            background: #1c1c2e;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffd76a;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #ffd76a;
+            margin: 30px 0 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background: #292940;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #e8b947;
+            color: #171717;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background: #ffda75;
+        }
+
+        .generate-btn {
+            width: 100%;
+        }
+
+        .notice {
+            background: #176c47;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .person-card {
+            background: #292940;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .person-card strong {
+            display: block;
+            color: #ffd76a;
+            font-size: 18px;
+        }
+
+        .person-card a {
+            display: inline-block;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .whatsapp {
+            background: #168d52;
+            color: white;
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 25px;
+            color: #ffd76a;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 20px;
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    {% if not logged_in %}
+
+        <h1>🎉 HAPPY NEW YEAR 2027</h1>
+
+        <p class="subtitle">Administrator Login</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="notice">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter administrator password"
+                required
+            >
+
+            <button type="submit" class="generate-btn">
+                LOGIN
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <h1>🎊 NEW YEAR 2027</h1>
+
+        <p class="subtitle">
+            Personalized Greeting Management Dashboard
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="notice">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <h2>Generate New Greeting</h2>
+
+        <form method="POST">
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter recipient's full name"
+                maxlength="80"
+                required
+            >
+
+            <button type="submit" class="generate-btn">
+                ✨ GENERATE UNIQUE LINK
+            </button>
+
+        </form>
+
+        <h2>Generated Greetings</h2>
+
+        {% for person in greetings %}
+
+            <div class="person-card">
+
+                <strong>{{ person.name }}</strong>
+
+                <input
+                    type="text"
+                    value="{{ greeting_link(person.token) }}"
+                    readonly
+                    onclick="this.select()"
+                >
+
+                <button
+                    type="button"
+                    onclick="copyLink(this)">
+                    📋 Copy Link
+                </button>
+
+                <a
+                    class="whatsapp"
+                    href="{{ whatsapp_link(person.name, person.token) }}"
+                    target="_blank"
+                    rel="noopener">
+                    Share on WhatsApp
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <p>No greetings generated yet.</p>
+
+        {% endfor %}
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            Logout
+        </a>
+
+    {% endif %}
+
+</div>
+
+<script>
+    function copyLink(button) {
+
+        const input = button.parentElement.querySelector("input");
+
+        navigator.clipboard.writeText(input.value)
+            .then(() => {
+                button.textContent = "✓ Copied!";
+            })
+            .catch(() => {
+                input.select();
+                alert("Please copy the selected link manually.");
+            });
+
+    }
+</script>
+
+</body>
+</html>
